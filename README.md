@@ -1,191 +1,194 @@
-# Переписчики
+# Perepischiki (Переписчики)
 
-**Виртуальный скрипторий: поколения писцов теряют и «исправляют» текст, а алгоритм по уцелевшим спискам восстанавливает архетип — иногда уверенно неверный.**
+**A virtual scriptorium: generations of scribes corrupt a text, and an algorithm reconstructs the archetype — sometimes confidently wrong.**
 
-![Скриншот: реконструкция на VI поколении, уверенность 87%, точность 70%](screenshot.png)
+![Confidence stays near 90% while accuracy falls to 70%; markers show the first lost reading in generation IV and the first confident error in generation VI.](docs/chart.png)
 
 > [!NOTE]
-> Это один `index.html`: без сборки, зависимостей и сетевых запросов. Открывается локально, с диска или с GitHub Pages.
+> One `index.html`. No build step, no dependencies, no network requests. Runs from disk, from a static server, or on GitHub Pages. The interface is in Russian; this README is in English.
 
-«Переписчики» — игрушка о текстуальной критике для тех, кому интересно, как рукописи накапливают ошибки и как из них пытаются восстановить оригинал. Она показывает не только успешную реконструкцию, но и её провал: момент, когда алгоритм продолжает звучать убедительно, хотя истина уже потеряна или выбрано неверное чтение.
+*Perepischiki* (The Copyists) is a toy about textual criticism for anyone curious about how manuscripts accumulate errors and how scholars try to reconstruct the original from them. It shows not only a successful reconstruction but its failure: the moment the algorithm still sounds convincing while the truth has already been lost or a wrong reading has been chosen.
 
-Это не научный инструмент и не замена стемматологии. Это управляемая модель, в которой видно, откуда берётся иллюзия достоверности.
+It is not a scholarly tool and not a replacement for stemmatology. It is a controllable model in which the illusion of certainty becomes visible.
 
-## Быстрый старт
+## Quick start
 
-### Вариант 1: открыть файл — проверено
+### From disk — verified
 
-Откройте `index.html` двойным кликом или из терминала:
+Open `index.html` directly:
 
 ```bash
 xdg-open index.html   # Linux
 open index.html       # macOS
 ```
 
-Проверено в Chromium 158 (headless) через `file://`.
+Verified in Chromium 158 (headless) via `file://`.
 
-### Вариант 2: локальный статический сервер — проверено
+### Local server — verified
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Затем откройте <http://localhost:8000/>. Проверено на Python 3.14.9.
+Then open <http://localhost:8000/>. Verified with Python 3.14.9.
 
-### Вариант 3: GitHub Pages
+### GitHub Pages
 
-После публикации репозитория: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / (root) → Save**. Файл `index.html` уже в корне, сборка не нужна.
+After publishing: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / (root) → Save**. `index.html` is already in the repository root; no build is required.
 
 > [!NOTE]
-> Этот вариант здесь не проверялся: репозиторий ещё не опубликован.
+> This path has not been verified here: the repository is not published yet.
 
-## Дефолтный сценарий: где ломается истина
+## The default failure
 
-Посев `33`, 9 поколений, 14 списков в обороте. Результат детерминирован.
+Seed `33`, 9 generations, 14 manuscripts in circulation. The run is deterministic.
 
-| Поколение | Уверенность | Точность | Что произошло |
+| Generation | Confidence | Accuracy | What happens |
 |---|---:|---:|---|
-| IV | 88% | 77% | безвозвратно утрачено чтение «небесе»: его нет ни в одном живом списке |
-| VI | 87% | 70% | реконструкция впервые уверенно ошибается: разрыв 17 п.п. |
-| IX | 90% | 70% | 98% оригинальных чтений ещё есть хотя бы в одном списке |
+| IV | 88% | 77% | the reading «небесе» is irreversibly lost: no living manuscript preserves it |
+| VI | 87% | 70% | the reconstruction first becomes confidently wrong: a 17 pp gap |
+| IX | 90% | 70% | 98% of the original readings still survive in at least one manuscript |
 
-Развязка в том, что **98%** чтений уцелели в корпусе, но реконструкция совпадает с оригиналом только на **70%**. Истинное слово могло сохраниться в меньшинстве списков — алгоритм всё равно выбрал другое, потому что оно лучше поддержано деревом и большинством.
+The point: **98%** of readings survive somewhere in the corpus, yet the reconstruction matches the original only **70%** of the time. The true word may survive in a minority of manuscripts; the algorithm still chooses another reading because the tree and the majority support it better.
 
-Как посмотреть:
+## What to look at
 
-1. Откройте страницу: видна только реконструкция и её уверенность. Так на неё смотрел бы книжник.
-2. Включите **«Показать истину»**. Появятся точность, кривая уцелевших чтений и метки на графике.
-3. Проведите время ползунком или кнопкой **«Идти сквозь поколения»**. Клик по графику тоже переносит в поколение.
+1. Open the page: only the reconstruction and its confidence are visible. This is what a scribe or a scholar would see.
+2. Enable **«Показать истину»** (*Show the truth*). Accuracy, the surviving-readings curve, and the markers appear.
+3. Move through time with the slider or **«Идти сквозь поколения»** (*Walk through generations*). Clicking the chart also jumps to a generation.
 
-Полезные эксперименты:
+![The reconstructed archetype (left) and the hidden original (right). Red marks replaced words; the dark mark is a reading that no manuscript preserves any more.](docs/text.png)
 
-- поднять **«Сверку с чужим списком»** — горизонтальный перенос создаёт ложное родство, и UPGMA начинает группировать чужие ветви;
-- убрать **«Обаналичивание»** — точность подскочит, потому что исчезнет главный источник согласованной ошибки;
-- уменьшить **«Списков в обороте»** до 6–8 — дрейф и утраты становятся резче;
-- сменить **посев** — найти свой момент потери.
+Useful experiments:
 
-## Как это работает
+- raise **«Сверка с чужим списком»** (*consulting another copy*): horizontal transfer creates false kinship, and UPGMA starts grouping unrelated branches;
+- remove **«Обаналичивание»** (*banalization*): accuracy jumps because the main source of agreed-upon error disappears;
+- lower **«Списков в обороте»** (*manuscripts in circulation*) to 6–8: drift and loss become sharper;
+- change the **seed** to find another moment of loss.
 
-### Текст
+## How it works
 
-Псевдо-церковнославянский протограф собирается из формульных строк. В нём есть редкие и «непонятные» слова (`срачицею`, `вѣжды`, `лѣствица`, `аще`, `зело`, `паки`, …), которые писец склонен заменить понятными.
+### Text
 
-### Переписывание
+The pseudo-Church-Slavonic archetype is assembled from formulaic lines. It contains rare or "unclear" words (`срачицею`, `вѣжды`, `лѣствица`, `аще`, `зело`, `паки`, …) that a scribe is tempted to replace with familiar ones.
 
-Каждый новый список — копия живого списка с независимыми ошибками:
+### Copying
 
-- пропуск строки, с усилением при совпадении краёв соседних строк (гомеотелевтон);
-- пропуск слова;
-- описка на уровне букв (пары вроде `о/а`, `ѣ/е`, `ъ/ь`);
-- обаналичивание: редкое слово заменяется детерминированным «понятным»;
-- перестановка соседних слов;
-- сверка с чужим списком: одно расходящееся слово заимствуется у случайного соседа (контаминация);
-- утрата списка с некоторой вероятностью за поколение.
+Every new manuscript is a copy of a living one, with independent errors:
 
-Скрипторий копирует не со всех списков подряд, а с нескольких «авторитетных» экземпляров. Именно это закрепляет варианты в традиции и создаёт иллюзию общего предка.
+- line skipping, amplified when the edges of adjacent lines match (homeoteleuton);
+- word skipping;
+- letter-level slips (`о/а`, `ѣ/е`, `ъ/ь`, …);
+- banalization: a rare word is replaced by a deterministic "familiar" one;
+- transposition of adjacent words;
+- consulting another manuscript: one divergent word is borrowed from a random neighbour (contamination);
+- loss of a manuscript with some probability per generation.
 
-### Реконструкция
+The scriptorium copies from a few authoritative exemplars rather than from every manuscript equally. That is what fixes variants in the tradition and creates the illusion of a common ancestor.
 
-1. Пословное выравнивание Нидлмана — Вунша к срединному списку (медоиду), затем множественное выравнивание по опорному тексту.
-2. Матрица расстояний — нормализованное расстояние Левенштейна.
-3. Дерево — UPGMA.
-4. Архетип — парсимония Фитча по каждому столбцу; при неоднозначности выбирается состояние с наибольшей поддержкой.
+### Reconstruction
 
-### Метрики
+1. Word-level Needleman–Wunsch alignment to a medoid manuscript, then multiple alignment against the reference text.
+2. Distance matrix: normalized Levenshtein distance.
+3. Tree: UPGMA.
+4. Archetype: Fitch parsimony per column; if the root set is ambiguous, the state with the highest witness support is chosen.
 
-| Метрика | Что значит | Кому видна |
+### Metrics
+
+| Metric | Meaning | Visibility |
 |---|---|---|
-| **Уверенность** | Средняя доля списков, поддерживающих выбранное чтение | Всегда |
-| **Точность** | `1 − расстояние_Левенштейна(реконструкция, оригинал) / max(длины)` | Только после «Показать истину» |
-| **Уцелело чтений** | Доля позиций оригинала, сохранившихся хотя бы в одном списке выбранного поколения | Только после «Показать истину» |
-| **Утрата** | Первое поколение, в котором чтения нет ни в одном живом списке | Только после «Показать истину» |
-| **Слепота** | Первое поколение, где уверенность превышает точность на 15 п.п. и более | Только после «Показать истину» |
+| **Confidence** | Average share of manuscripts supporting the chosen reading | Always |
+| **Accuracy** | `1 − Levenshtein(reconstruction, original) / max(lengths)` | Only after *Show the truth* |
+| **Surviving readings** | Share of original positions preserved in at least one manuscript of the selected generation | Only after *Show the truth* |
+| **Loss** | First generation in which no living manuscript preserves a reading | Only after *Show the truth* |
+| **Blind spot** | First generation where confidence exceeds accuracy by at least 15 pp | Only after *Show the truth* |
 
-**Почему уверенность врёт.** Обаналичивание детерминировано: независимые писцы «исправляют» одно и то же редкое слово одинаково. Для алгоритма это неотличимо от общего предка с этим чтением. Плюс скрипторий копирует с немногих авторитетных экземпляров — варианты закрепляются, и большинство может быть согласованно неправым.
+**Why confidence lies.** Banalization is deterministic: independent scribes "correct" the same rare word in the same way. To the algorithm this is indistinguishable from a common ancestor carrying that reading. In addition, the scriptorium copies from a few authoritative exemplars, so variants become fixed and the majority can be unanimously wrong.
 
-**Таймлайн** — это срез исторического корпуса: в поколении `g` алгоритм видит списки, существовавшие в `g`, а не только те, что дожили до конца. Поэтому «утрата» считается необратимой: если чтения нет ни в одном живом списке, потомки его уже не получат.
+**The timeline** is a snapshot of the historical corpus: in generation `g` the algorithm sees the manuscripts that existed in `g`, not only those that survived to the end. Therefore *loss* is irreversible: if no living manuscript preserves a reading, its descendants cannot inherit it.
 
-## Параметры
+### Genealogy
 
-| Параметр | Смысл | Диапазон |
+![The true stemma (left) and the UPGMA reconstruction (right). Filled nodes are manuscripts alive at the selected generation; hollow nodes are lost. Dead-end branches are hidden.](docs/trees.png)
+
+The true tree is the observer's view and includes lost manuscripts. The reconstructed tree uses only surviving manuscripts and no access to the truth; contamination is what makes its branches lie.
+
+## Controls
+
+| Control | Meaning | Range |
 |---|---|---|
-| Посев | Детерминированный seed; кнопка ↻ ставит случайный | 1 … 999 999 |
-| Поколений | Глубина традиции | 2 … 12 |
-| Списков в обороте | Максимум одновременно живых списков | 6 … 30 |
-| Плодовитость | Доля оборота, которую скрипторий переписывает за поколение | 20 … 100% |
-| Утрата списков | Вероятность гибели списка за поколение | 0 … 30% |
-| Пропуск строки | Гомеотелевтон и обычные лакуны | 0 … 20% |
-| Пропуск слова | Мелкие лакуны | 0 … 15% |
-| Описка | Буквенная порча | 0 … 20% |
-| Обаналичивание | «Исправление» редкого слова на понятное | 0 … 50% |
-| Перестановка | Перестановка соседних слов | 0 … 10% |
-| Сверка с чужим списком | Доля копий, заимствующих чтение у соседа | 0 … 60% |
-| Строк в протографе | Длина текста | 4 … 14 |
+| Посев (*seed*) | Deterministic seed; ↻ generates a random one | 1 … 999 999 |
+| Поколений (*generations*) | Depth of the tradition | 2 … 12 |
+| Списков в обороте (*manuscripts in circulation*) | Maximum simultaneously living manuscripts | 6 … 30 |
+| Плодовитость (*fertility*) | Share of the corpus rewritten per generation | 20 … 100% |
+| Утрата списков (*manuscript loss*) | Probability that a manuscript dies per generation | 0 … 30% |
+| Пропуск строки (*line skip*) | Homeoteleuton and ordinary lacunae | 0 … 20% |
+| Пропуск слова (*word skip*) | Small lacunae | 0 … 15% |
+| Описка (*slip*) | Letter-level corruption | 0 … 20% |
+| Обаналичивание (*banalization*) | Replacing a rare word with a familiar one | 0 … 50% |
+| Перестановка (*transposition*) | Swapping adjacent words | 0 … 10% |
+| Сверка с чужим списком (*contamination*) | Share of copies borrowing a reading from a neighbour | 0 … 60% |
+| Строк в протографе (*lines in the archetype*) | Text length | 4 … 14 |
 
-## Стек и совместимость
+## Stack
 
-- HTML5, CSS, vanilla JavaScript (ES2020), SVG и DOM. Без фреймворков, сборки и runtime-зависимостей.
-- Проверено в Chromium 158 (headless) на Linux; целевые браузеры — современные Chrome, Firefox, Safari.
-- Для разработки: Node.js 18+ (проверено на 26.13.0) для `scripts/check.sh`; Python 3 (опционально) для локального сервера. Приложению они не нужны.
-- Внешних шрифтов, изображений и аналитики нет. Скриншот сгенерирован из самого приложения.
+- HTML5, CSS, vanilla JavaScript (ES2020), SVG and DOM. No frameworks, build step, or runtime dependencies.
+- Verified in Chromium 158 (headless) on Linux; targets modern Chrome, Firefox, and Safari.
+- Development only: Node.js 18+ (tested with 26.13.0) for `scripts/check.sh`; Python 3 (optional) for a local server. The app itself needs neither.
+- The app loads no external fonts, images, or analytics. Its favicon is an inline SVG data URI; the README screenshots are generated from the app.
 
-## Проверка
+## Testing
 
-Автоматических поведенческих тестов нет — это осознанное ограничение прототипа. Есть синтаксическая проверка встроенного скрипта:
+There are no automated behavioral tests — a deliberate limitation of the prototype. There is a syntax check for the inline script:
 
 ```bash
 bash scripts/check.sh
 # OK: inline script parses
 ```
 
-Ручной смоук-тест, который был выполнен:
+Manual smoke test performed:
 
-- загрузка через `file://` и через `python3 -m http.server`;
-- переключение «Показать истину» и обратно;
-- скраб поколений, включая 0 (без реконструкции), IV, VI и IX;
-- кнопка play доходит до конца и останавливается;
-- смена посева и набора параметров (поколения, списки, порча, сверка) пересчитывает сценарий;
-- консоль браузера без ошибок;
-- axe-core: 0 нарушений WCAG 2 A/AA, 1 незавершённая проверка контраста на градиентном фоне (ручная проверка).
+- loading via `file://` and via `python3 -m http.server`;
+- toggling *Show the truth* on and off;
+- scrubbing generations including 0 (no reconstruction), IV, VI, and IX;
+- the play button reaching the end and stopping;
+- changing the seed and a set of parameters (generations, manuscripts, corruption, contamination) and observing a recomputation;
+- no browser console errors;
+- axe-core: 0 WCAG 2 A/AA violations, 1 incomplete contrast check on the gradient background (manual review).
 
-## Ограничения
+## Limitations
 
-- Это игрушка, а не текстологический инструмент.
-- Выравнивание и сборка множественного выравнивания — эвристика; вставки могут вставать не в ту колонку.
-- UPGMA предполагает чистую древесную историю, поэтому контаминация ломает её по замыслу, а не по ошибке.
-- «Уверенность» — это консенсус списков, а не статистическая достоверность; калибровки нет.
-- Парсимония Фитча реализована без бутстрэпа и весов ошибок.
-- Текст синтетический, грамматика условная.
-- Мобильная версия читается, но деревья на узком экране мелковаты.
-- Часть мелких подписей стоит проверить на контраст вручную.
+- This is a toy, not a textual-criticism tool.
+- The alignment and multiple-alignment assembly are heuristic; inserted words may land in the wrong column.
+- UPGMA assumes a clean tree history, so contamination breaks it by design, not by accident.
+- "Confidence" is manuscript consensus, not statistical certainty; it is not calibrated.
+- Fitch parsimony is implemented without bootstrapping or error weights.
+- The text is synthetic and its grammar is conventional.
+- The mobile layout is readable, but the trees are small on narrow screens.
+- Some small labels still need a manual contrast check.
 
-Подробный список рисков и отложенных улучшений — в [IMPROVEMENTS.md](IMPROVEMENTS.md).
+A detailed list of risks and deferred improvements is in [IMPROVEMENTS.md](IMPROVEMENTS.md).
 
-## Структура
+## Layout
 
 ```text
 .
-├── index.html          # всё приложение
-├── screenshot.png      # дефолтный прогон, VI поколение
-├── scripts/check.sh    # синтаксическая проверка встроенного JS
+├── index.html          # the whole app
+├── docs/
+│   ├── chart.png       # confidence vs accuracy, loss and blind-spot markers
+│   ├── text.png        # reconstruction vs the hidden original
+│   └── trees.png       # true vs reconstructed stemmata
+├── scripts/check.sh    # syntax check for the inline JS
 ├── README.md
 ├── LICENSE
-├── IMPROVEMENTS.md     # решения, риски, отложенное
-├── AGENTS.md           # локальные правила проекта
+├── IMPROVEMENTS.md     # decisions, risks, deferred work
+├── AGENTS.md           # local project rules
 ├── .gitignore
 └── .editorconfig
 ```
 
-## Лицензия
+## License
 
-MIT. Copyright (c) 2026 [dimassaa](https://github.com/dimassaa). См. [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 [dimassaa](https://github.com/dimassaa). See [LICENSE](LICENSE).
 
-Сторонний код, шрифты и изображения не используются.
-
-## In English
-
-**Perepischiki** (The Copyists) is a single-file browser toy about textual criticism. Generations of virtual scribes copy a pseudo-Church-Slavonic text, dropping lines, "fixing" rare words, and occasionally consulting another copy. From the surviving manuscripts, the app aligns the texts, builds a UPGMA stemma, and reconstructs the archetype with Fitch parsimony.
-
-The point is the gap between confidence and accuracy: the reconstruction can look convincing while being wrong. With the default seed `33`, the first irreversible loss happens in generation IV and the first confident error in generation VI; by generation IX the app reports 90% confidence, 70% accuracy, and 98% of readings still present somewhere in the corpus.
-
-Open `index.html`; no build or dependencies. MIT licensed.
+No third-party code, fonts, or images are used in the app.
